@@ -1,0 +1,100 @@
+name: Reservar Sala en Bonzo
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Día del ensayo (YYYY-MM-DD)'
+        required: true
+        type: string
+      start:
+        description: 'Hora de inicio (HH:00, ej. 19:00)'
+        required: true
+        type: string
+      end:
+        description: 'Hora de fin (HH:00, ej. 21:00)'
+        required: true
+        type: string
+      room:
+        description: 'Sala concreta (opcional; vacío = prioridad estricta 2→7→8→5→6)'
+        required: false
+        default: ''
+        type: string
+      notes:
+        description: 'Notas / Backline (opcional)'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Modo prueba (rellena sin enviar reserva real)'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  book-room:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependencias y Chromium de Playwright
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Ejecutar reserva automática en Bonzo
+        id: book
+        env:
+          BONZO_FIRST_NAME: ${{ secrets.BONZO_FIRST_NAME }}
+          BONZO_LAST_NAME: ${{ secrets.BONZO_LAST_NAME }}
+          BONZO_EMAIL: ${{ secrets.BONZO_EMAIL }}
+          BONZO_PHONE: ${{ secrets.BONZO_PHONE }}
+          BONZO_ROOM_PRIORITY: ${{ vars.BONZO_ROOM_PRIORITY || '2,7,8,5,6' }}
+        run: |
+          ARGS=(--date "${{ inputs.date }}" --start "${{ inputs.start }}" --end "${{ inputs.end }}")
+          if [ -n "${{ inputs.room }}" ]; then
+            ARGS+=(--room "${{ inputs.room }}")
+          fi
+          if [ -n "${{ inputs.notes }}" ]; then
+            ARGS+=(--notes "${{ inputs.notes }}")
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+
+          set +e
+          OUTPUT=$(node src/book-room.mjs "${ARGS[@]}" 2>&1)
+          EXIT_CODE=$?
+          set -e
+
+          echo "$OUTPUT"
+          {
+            echo "## Resultado de reserva en Bonzo"
+            echo "- **Fecha:** \`${{ inputs.date }}\`"
+            echo "- **Franja exacta:** \`${{ inputs.start }} - ${{ inputs.end }}\`"
+            echo "- **Prioridad / Sala:** \`${{ inputs.room || 'Automática (2 → 7 → 8 → 5 → 6)' }}\`"
+            echo "- **Dry-run:** \`${{ inputs.dry_run }}\`"
+            echo ""
+            echo '```text'
+            echo "$OUTPUT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit $EXIT_CODE
+
+      - name: Subir capturas de confirmación o diagnóstico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bonzo-screenshots-${{ inputs.date }}
+          path: screenshots/
+          if-no-files-found: ignore
+          retention-days: 14

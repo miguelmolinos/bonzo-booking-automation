@@ -1,0 +1,28 @@
+{
+  "name": "bonzo-booking-automation",
+  "version": "1.0.0",
+  "description": "Automatización end-to-end para reservar salas en Bonzo Locales de Ensayo y sincronizar confirmaciones de Gmail con Google Calendar.",
+  "type": "module",
+  "main": "src/cli.mjs",
+  "bin": {
+    "bonzo": "./src/cli.mjs"
+  },
+  "scripts": {
+    "auth": "node src/google-auth.mjs",
+    "book": "node src/book-room.mjs",
+    "book:dry": "node src/book-room.mjs --dry-run",
+    "sync": "node src/sync-gmail-calendar.mjs --once",
+    "sync:watch": "node src/sync-gmail-calendar.mjs --watch",
+    "mobile": "node src/mobile-server.mjs",
+    "bonzo": "node src/cli.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "googleapis": "^144.0.0",
+    "playwright": "^1.50.0"
+  }
+}

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff6300" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bonzo" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Bonzo Reservas — Acceso Directo</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181c23;
+      --surface-2: #212733;
+      --border: #2c3342;
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --accent: #ff6300;
+      --accent-hover: #ff7a26;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top, 16px) 16px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.45;
+      min-height: 100dvh;
+    }
+    .app { max-width: 480px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #ff7a1a, #e54d00);
+      display: grid; place-items: center; font-weight: 900; font-size: 22px; color: #fff;
+      box-shadow: 0 6px 18px rgba(255, 99, 0, 0.35);
+    }
+    h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    .subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin: 0 0 10px;
+    }
+    .priority-row {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700;
+    }
+    .pill.first { border-color: rgba(255, 99, 0, 0.6); color: #ff9c5c; }
+    .arrow { color: var(--muted); font-size: 12px; }
+    .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip {
+      flex: 0 0 auto; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 999px; padding: 8px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: rgba(255, 99, 0, 0.18); border-color: var(--accent); color: #ffb27d; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 13px 12px; font-size: 16px;
+      outline: none; appearance: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .summary-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255, 99, 0, 0.08); border: 1px solid rgba(255, 99, 0, 0.25);
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 10px;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 0 2px;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 22px; height: 22px; accent-color: var(--accent); appearance: auto; padding: 0;
+    }
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, #ff7a1a, #e54d00);
+      border: none; color: #fff; font-size: 16px; font-weight: 800;
+      padding: 16px; border-radius: 14px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 99, 0, 0.35);
+      transition: transform 0.08s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; font-weight: 700;
+      padding: 13px; border-radius: 12px; cursor: pointer; margin-top: 10px;
+    }
+    .status-box {
+      display: none; border-radius: 14px; padding: 14px; margin-top: 14px;
+      font-size: 13px; white-space: pre-wrap; word-break: break-word;
+    }
+    .status-box.show { display: block; }
+    .status-box.info { background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.45); }
+    .status-box.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.45); }
+    .status-box.warn { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.5); }
+    .status-box.err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); }
+    .status-box a { color: #ffb27d; font-weight: 700; }
+    .hidden { display: none !important; }
+    .mode-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .install-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px;
+    }
+    .install-banner.show { display: flex; }
+    .install-banner button {
+      background: var(--ok); color: #052e16; border: none; border-radius: 10px;
+      padding: 8px 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h1>Bonzo Reservas</h1>
+          <p class="subtitle">Las Rozas · Sincronizado con Calendar</p>
+        </div>
+      </div>
+      <button type="button" id="toggleSettingsBtn" class="icon-btn">⚙️ Config</button>
+    </header>
+
+    <div id="installBanner" class="install-banner">
+      <span>📲 Añade este acceso directo a tu pantalla de inicio</span>
+      <button type="button" id="installPwaBtn">Instalar</button>
+    </div>
+
+    <!-- Panel de configuración (guardado en localStorage del teléfono) -->
+    <section id="settingsPanel" class="card hidden">
+      <p class="section-title">Configuración de conexión (guardada solo en tu móvil)</p>
+
+      <div class="field">
+        <label for="backendMode">Modo de ejecución</label>
+        <select id="backendMode">
+          <option value="github">GitHub Actions (Nube 0 €/mes — sin PC encendido)</option>
+          <option value="server">Servidor propio / PC local (mobile-server.mjs)</option>
+          <option value="manual">Manual rápido (copia mis datos y abre Bonzo)</option>
+        </select>
+      </div>
+
+      <div id="githubFields">
+        <div class="field">
+          <label for="ghRepo">Repositorio GitHub (usuario/repo)</label>
+          <input id="ghRepo" type="text" placeholder="tu-usuario/bonzo-booking-automation" autocomplete="off" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ghBranch">Rama</label>
+            <input id="ghBranch" type="text" value="main" />
+          </div>
+          <div class="field">
+            <label for="ghWorkflow">Workflow</label>
+            <input id="ghWorkflow" type="text" value="book-bonzo.yml" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ghToken">GitHub Personal Access Token (permiso Actions: Read &amp; Write)</label>
+          <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="serverFields" class="hidden">
+        <div class="field">
+          <label for="serverUrl">URL del servidor local / Tailscale</label>
+          <input id="serverUrl" type="url" placeholder="http://192.168.1.50:8787" />
+        </div>
+        <div class="field">
+          <label for="serverToken">Token Bearer (opcional, MOBILE_API_TOKEN)</label>
+          <input id="serverToken" type="password" placeholder="Opcional" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 12px;">
+        <div class="field">
+          <label for="userFirstName">Nombre (copia rápida)</label>
+          <input id="userFirstName" type="text" placeholder="Tu nombre" />
+        </div>
+        <div class="field">
+          <label for="userLastName">Apellidos</label>
+          <input id="userLastName" type="text" placeholder="Tus apellidos" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="userEmail">Email</label>
+          <input id="userEmail" type="email" placeholder="tu.correo@gmail.com" />
+        </div>
+        <div class="field">
+          <label for="userPhone">Móvil</label>
+          <input id="userPhone" type="tel" placeholder="600000000" />
+        </div>
+      </div>
+
+      <button type="button" id="saveSettingsBtn" class="btn-primary" style="padding: 12px; font-size: 14px;">
+        Guardar configuración
+      </button>
+    </section>
+
+    <!-- Prioridad estricta -->
+    <section class="card">
+      <p class="section-title">Orden de prioridad estricto</p>
+      <div class="priority-row">
+        <span class="pill first">1º Sala 2</span><span class="arrow">→</span>
+        <span class="pill">2º Sala 7</span><span class="arrow">→</span>
+        <span class="pill">3º Sala 8</span><span class="arrow">→</span>
+        <span class="pill">4º Sala 5</span><span class="arrow">→</span>
+        <span class="pill">5º Sala 6</span>
+      </div>
+      <p class="hint">Si ninguna está libre en la franja exacta, no se reserva otra y te avisa para hacerlo manualmente.</p>
+    </section>
+
+    <!-- Formulario principal -->
+    <form id="bookingForm" class="card">
+      <div id="modeBadge" class="mode-badge">Modo: GitHub Actions</div>
+
+      <div class="field">
+        <label>Acceso rápido de día</label>
+        <div id="quickDays" class="chips"></div>
+        <input id="dateInput" type="date" required />
+      </div>
+
+      <div class="field">
+        <label>Franjas habituales</label>
+        <div class="chips" id="quickSlots">
+          <button type="button" class="chip active" data-start="19:00" data-end="21:00">19:00–21:00</button>
+          <button type="button" class="chip" data-start="19:00" data-end="22:00">19:00–22:00</button>
+          <button type="button" class="chip" data-start="20:00" data-end="22:00">20:00–22:00</button>
+          <button type="button" class="chip" data-start="18:00" data-end="20:00">18:00–20:00</button>
+          <button type="button" class="chip" data-start="17:00" data-end="19:00">17:00–19:00</button>
+        </div>
+      </div>
+
+      <div class="grid-2 field">
+        <div>
+          <label for="startSelect">Hora inicio</label>
+          <select id="startSelect"></select>
+        </div>
+        <div>
+          <label for="endSelect">Hora fin</label>
+          <select id="endSelect"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="roomSelect">Sala</label>
+        <select id="roomSelect">
+          <option value="">Automático (2 → 7 → 8 → 5 → 6)</option>
+          <option value="2">Solo Sala 2 | Canciller (16 €/h)</option>
+          <option value="7">Solo Sala 7 | Marquee (20 €/h)</option>
+          <option value="8">Solo Sala 8 | Apollo (20 €/h)</option>
+          <option value="5">Solo Sala 5 | Rock Ola (15 €/h)</option>
+          <option value="6">Solo Sala 6 | Whisky a Go Go (15 €/h)</option>
+          <option value="1">Forzar Sala 1 | The Cavern (15 €/h)</option>
+          <option value="4">Forzar Sala 4 | Olympia (16 €/h)</option>
+          <option value="3">Forzar Sala 3 | Fillmore (25 €/h)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="notesInput">Notas / Backline (opcional)</label>
+        <input id="notesInput" type="text" placeholder="Ej. 2 micros extra..." />
+      </div>
+
+      <div class="toggle-row">
+        <span style="font-size: 13px; color: var(--muted);">Modo prueba (dry-run, no envía reserva)</span>
+        <input id="dryRunCheck" type="checkbox" />
+      </div>
+
+      <div class="summary-bar">
+        <span id="summaryDate">Selecciona fecha</span>
+        <strong id="summaryDuration">2 horas</strong>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-primary" style="margin-top: 14px;">
+        🎸 Reservar sala ahora
+      </button>
+
+      <button type="button" id="manualFallbackBtn" class="btn-secondary">
+        📋 Copiar mis datos y abrir Bonzo (reserva manual)
+      </button>
+
+      <div id="statusBox" class="status-box"></div>
+    </form>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bonzo_mobile_shortcut_config_v1';
+    const BONZO_URL = 'https://www.bonzolocalesdeensayo.com/';
+
+    const defaultConfig = {
+      mode: 'github',
+      ghRepo: '',
+      ghBranch: 'main',
+      ghWorkflow: 'book-bonzo.yml',
+      ghToken: '',
+      serverUrl: '',
+      serverToken: '',
+      userFirstName: '',
+      userLastName: '',
+      userEmail: '',
+      userPhone: '',
+    };
+
+    function detectGitHubPagesRepo() {
+      const hostMatch = location.hostname.match(/^([^.]+)\.github\.io$/i);
+      if (!hostMatch) return '';
+      const repoSegment = location.pathname.split('/').filter(Boolean)[0];
+      return repoSegment ? `${hostMatch[1]}/${repoSegment}` : '';
+    }
+
+    function loadConfig() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const merged = { ...defaultConfig, ...stored };
+        if (!merged.ghRepo) {
+          merged.ghRepo = detectGitHubPagesRepo();
+        }
+        return merged;
+      } catch {
+        return { ...defaultConfig, ghRepo: detectGitHubPagesRepo() };
+      }
+    }
+
+    function saveConfig(cfg) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    }
+
+    // Elementos DOM
+    const settingsPanel = document.getElementById('settingsPanel');
+    const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+    const backendMode = document.getElementById('backendMode');
+    const githubFields = document.getElementById('githubFields');
+    const serverFields = document.getElementById('serverFields');
+    const modeBadge = document.getElementById('modeBadge');
+    const dateInput = document.getElementById('dateInput');
+    const startSelect = document.getElementById('startSelect');
+    const endSelect = document.getElementById('endSelect');
+    const roomSelect = document.getElementById('roomSelect');
+    const notesInput = document.getElementById('notesInput');
+    const dryRunCheck = document.getElementById('dryRunCheck');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusBox = document.getElementById('statusBox');
+    const summaryDate = document.getElementById('summaryDate');
+    const summaryDuration = document.getElementById('summaryDuration');
+
+    let config = loadConfig();
+
+    // Auto-detectar si se sirve desde mobile-server.mjs en el mismo origen
+    if (location.protocol.startsWith('http') && !config.ghRepo) {
+      fetch('./api/health')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && data.ok) {
+            config.mode = 'server';
+            config.serverUrl = location.origin;
+            applyConfigToUi();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function applyConfigToUi() {
+      backendMode.value = config.mode;
+      document.getElementById('ghRepo').value = config.ghRepo;
+      document.getElementById('ghBranch').value = config.ghBranch || 'main';
+      document.getElementById('ghWorkflow').value = config.ghWorkflow || 'book-bonzo.yml';
+      document.getElementById('ghToken').value = config.ghToken;
+      document.getElementById('serverUrl').value = config.serverUrl;
+      document.getElementById('serverToken').value = config.serverToken;
+      document.getElementById('userFirstName').value = config.userFirstName || '';
+      document.getElementById('userLastName').value = config.userLastName || '';
+      document.getElementById('userEmail').value = config.userEmail || '';
+      document.getElementById('userPhone').value = config.userPhone || '';
+
+      githubFields.classList.toggle('hidden', config.mode !== 'github');
+      serverFields.classList.toggle('hidden', config.mode !== 'server');
+
+      const labels = {
+        github: config.ghRepo ? `Modo: GitHub Actions (${config.ghRepo})` : 'Modo: GitHub Actions (sin configurar ⚙️)',
+        server: config.serverUrl ? `Modo: Servidor (${config.serverUrl})` : 'Modo: Servidor local (sin configurar ⚙️)',
+        manual: 'Modo: Manual rápido (copia datos + abre Bonzo)',
+      };
+      modeBadge.textContent = labels[config.mode] || labels.github;
+    }
+
+    backendMode.addEventListener('change', () => {
+      githubFields.classList.toggle('hidden', backendMode.value !== 'github');
+      serverFields.classList.toggle('hidden', backendMode.value !== 'server');
+    });
+
+    toggleSettingsBtn.addEventListener('click', () => {
+      settingsPanel.classList.toggle('hidden');
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      config = {
+        mode: backendMode.value,
+        ghRepo: document.getElementById('ghRepo').value.trim(),
+        ghBranch: document.getElementById('ghBranch').value.trim() || 'main',
+        ghWorkflow: document.getElementById('ghWorkflow').value.trim() || 'book-bonzo.yml',
+        ghToken: document.getElementById('ghToken').value.trim(),
+        serverUrl: document.getElementById('serverUrl').value.trim().replace(/\/$/, ''),
+        serverToken: document.getElementById('serverToken').value.trim(),
+        userFirstName: document.getElementById('userFirstName').value.trim(),
+        userLastName: document.getElementById('userLastName').value.trim(),
+        userEmail: document.getElementById('userEmail').value.trim(),
+        userPhone: document.getElementById('userPhone').value.trim(),
+      };
+      saveConfig(config);
+      applyConfigToUi();
+      settingsPanel.classList.add('hidden');
+      showStatus('ok', '✅ Configuración guardada en este teléfono.');
+    });
+
+    // Poblar horas (10:00 - 24:00)
+    for (let h = 10; h <= 23; h++) {
+      const val = `${String(h).padStart(2, '0')}:00`;
+      startSelect.add(new Option(val, val));
+    }
+    for (let h = 11; h <= 24; h++) {
+      const val = `${String(h).padStart(2, '0')}:00`;
+      endSelect.add(new Option(val, val));
+    }
+    startSelect.value = '19:00';
+    endSelect.value = '21:00';
+
+    // Poblar chips de los próximos 7 días
+    function formatIsoLocal(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const quickDaysEl = document.getElementById('quickDays');
+    const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    const today = new Date();
+    for (let offset = 0; offset < 7; offset++) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+      const iso = formatIsoLocal(d);
+      const label = offset === 0 ? 'Hoy' : offset === 1 ? 'Mañana' : `${dayNames[d.getDay()]} ${d.getDate()}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (offset === 1 ? ' active' : '');
+      btn.textContent = label;
+      btn.dataset.date = iso;
+      btn.addEventListener('click', () => {
+        dateInput.value = iso;
+        updateDateChips();
+        updateSummary();
+      });
+      quickDaysEl.appendChild(btn);
+      if (offset === 1) dateInput.value = iso;
+    }
+
+    function updateDateChips() {
+      quickDaysEl.querySelectorAll('.chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.date === dateInput.value);
+      });
+    }
+
+    document.getElementById('quickSlots').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      startSelect.value = btn.dataset.start;
+      endSelect.value = btn.dataset.end;
+      document.querySelectorAll('#quickSlots .chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      updateSummary();
+    });
+
+    function updateSummary() {
+      const startH = Number(startSelect.value.split(':')[0]);
+      const endH = Number(endSelect.value.split(':')[0]);
+      if (endH <= startH) {
+        endSelect.value = `${String(Math.min(startH + 2, 24)).padStart(2, '0')}:00`;
+      }
+      const hours = Number(endSelect.value.split(':')[0]) - startH;
+      const d = dateInput.value ? new Date(dateInput.value + 'T12:00:00') : null;
+      summaryDate.textContent = d
+        ? d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) +
+          ` · ${startSelect.value}–${endSelect.value}`
+        : 'Selecciona fecha';
+      summaryDuration.textContent = `${hours} ${hours === 1 ? 'hora' : 'horas'}`;
+    }
+
+    dateInput.addEventListener('change', () => { updateDateChips(); updateSummary(); });
+    startSelect.addEventListener('change', updateSummary);
+    endSelect.addEventListener('change', updateSummary);
+
+    function showStatus(type, htmlContent) {
+      statusBox.className = `status-box show ${type}`;
+      statusBox.innerHTML = htmlContent;
+    }
+
+    async function copyDetailsAndOpenBonzo() {
+      const lines = [
+        config.userFirstName ? `Nombre: ${config.userFirstName}` : null,
+        config.userLastName ? `Apellidos: ${config.userLastName}` : null,
+        config.userEmail ? `Email: ${config.userEmail}` : null,
+        config.userPhone ? `Móvil: ${config.userPhone}` : null,
+        `Fecha: ${dateInput.value} (${startSelect.value} - ${endSelect.value})`,
+      ].filter(Boolean);
+      const text = lines.join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showStatus(
+          'info',
+          '📋 Datos copiados al portapapeles. Abriendo Bonzo Locales de Ensayo... Cuando llegue el correo de aprobación, Google Calendar se actualizará automáticamente.'
+        );
+      } catch {
+        showStatus('info', '🌐 Abriendo Bonzo Locales de Ensayo para reserva manual...');
+      }
+      window.open(BONZO_URL, '_blank', 'noopener');
+    }
+
+    document.getElementById('manualFallbackBtn').addEventListener('click', copyDetailsAndOpenBonzo);
+
+    async function triggerGitHubBooking(payload) {
+      if (!config.ghRepo || !config.ghToken) {
+        settingsPanel.classList.remove('hidden');
+        showStatus('warn', '⚙️ Configura primero tu repositorio GitHub y tu Token en el panel de Configuración.');
+        return;
+      }
+
+      const startedAt = Date.now() - 5000;
+      const dispatchUrl = `https://api.github.com/repos/${config.ghRepo}/actions/workflows/${config.ghWorkflow}/dispatches`;
+      const headers = {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${config.ghToken}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
+      };
+
+      showStatus('info', '🚀 Lanzando reserva en GitHub Actions (comprobando salas 2 → 7 → 8 → 5 → 6)...');
+
+      const res = await fetch(dispatchUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          ref: config.ghBranch || 'main',
+          inputs: {
+            date: payload.date,
+            start: payload.start,
+            end: payload.end,
+            room: payload.room || '',
+            notes: payload.notes || '',
+            dry_run: Boolean(payload.dryRun),
+          },
+        }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`GitHub API devolvió ${res.status}: ${errText}`);
+      }
+
+      // Seguir el estado del workflow en directo desde el móvil
+      const runsUrl = `https://api.github.com/repos/${config.ghRepo}/actions/workflows/${config.ghWorkflow}/runs?per_page=5`;
+      let runUrl = `https://github.com/${config.ghRepo}/actions`;
+
+      for (let attempt = 0; attempt < 24; attempt++) {
+        await new Promise((r) => setTimeout(r, 4000));
+        const runsRes = await fetch(runsUrl, { headers });
+        if (!runsRes.ok) continue;
+        const data = await runsRes.json();
+        const run = (data.workflow_runs || []).find(
+          (r) => new Date(r.created_at).getTime() >= startedAt
+        );
+        if (!run) continue;
+        runUrl = run.html_url;
+
+        if (run.status !== 'completed') {
+          showStatus(
+            'info',
+            `⏳ Comprobando disponibilidad en Bonzo (${run.status})...\n<a href="${runUrl}" target="_blank" rel="noopener">Ver progreso en directo</a>`
+          );
+          continue;
+        }
+
+        if (run.conclusion === 'success') {
+          showStatus(
+            'ok',
+            `✅ ${payload.dryRun ? 'Prueba (dry-run) completada' : 'Solicitud enviada en Bonzo'} para ${payload.date} (${payload.start}–${payload.end}).\n` +
+              `Cuando Bonzo apruebe la reserva por correo, se creará el evento automáticamente en Google Calendar.\n` +
+              `<a href="${runUrl}" target="_blank" rel="noopener">Ver resumen y captura</a>`
+          );
+        } else {
+          showStatus(
+            'warn',
+            `⚠️ No se ha completado la reserva automática (puede que ninguna de las salas 2, 7, 8, 5, 6 esté libre en ${payload.start}–${payload.end}).\n` +
+              `Pulsa arriba "Copiar mis datos y abrir Bonzo" si quieres reservar manualmente.\n` +
+              `<a href="${runUrl}" target="_blank" rel="noopener">Ver detalle exacto por sala</a>`
+          );
+        }
+        return;
+      }
+
+      showStatus(
+        'info',
+        `⏳ La ejecución sigue en curso en GitHub Actions.\n<a href="${runUrl}" target="_blank" rel="noopener">Abrir resultado</a>`
+      );
+    }
+
+    async function triggerServerBooking(payload) {
+      if (!config.serverUrl) {
+        settingsPanel.classList.remove('hidden');
+        showStatus('warn', '⚙️ Configura la URL de tu servidor local en Configuración.');
+        return;
+      }
+
+      showStatus('info', '🚀 Comprobando disponibilidad en salas 2 → 7 → 8 → 5 → 6...');
+      const headers = { 'Content-Type': 'application/json' };
+      if (config.serverToken) headers.Authorization = `Bearer ${config.serverToken}`;
+
+      const res = await fetch(`${config.serverUrl}/api/book`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.ok) {
+        showStatus(
+          'ok',
+          `✅ ${payload.dryRun ? 'Dry-run listo' : 'Solicitud enviada'}: ${data.result.room}\n` +
+            `${payload.date} · ${payload.start}–${payload.end}\n` +
+            `Cuando llegue el correo de aprobación, el evento se añadirá a Google Calendar.`
+        );
+      } else if (data.code === 'NO_PREFERRED_ROOM_AVAILABLE') {
+        const detail = (data.triedRooms || []).map((t) => `• ${t.room}: ${t.reason}`).join('\n');
+        showStatus(
+          'warn',
+          `⚠️ Ninguna de tus 5 salas (2, 7, 8, 5, 6) está libre el ${payload.date} de ${payload.start} a ${payload.end}.\n` +
+            `No se ha reservado ninguna otra sala.\n\n${detail}\n\n` +
+            `Puedes usar el botón "Copiar mis datos y abrir Bonzo" para reservar manualmente.`
+        );
+      } else {
+        throw new Error(data.error || `Error HTTP ${res.status}`);
+      }
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        date: dateInput.value,
+        start: startSelect.value,
+        end: endSelect.value,
+        room: roomSelect.value,
+        notes: notesInput.value.trim(),
+        dryRun: dryRunCheck.checked,
+      };
+
+      submitBtn.disabled = true;
+      try {
+        if (config.mode === 'manual') {
+          await copyDetailsAndOpenBonzo();
+        } else if (config.mode === 'server') {
+          await triggerServerBooking(payload);
+        } else {
+          await triggerGitHubBooking(payload);
+        }
+      } catch (err) {
+        showStatus('err', `❌ ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Registro PWA + botón de instalación en Android
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+
+    document.getElementById('installPwaBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    });
+
+    applyConfigToUi();
+    updateSummary();
+  </script>
+</body>
+</html>
