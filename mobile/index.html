@@ -13,6 +13,7 @@
   <title>Bonzo Reservas — Acceso Directo</title>
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0f1115;
       --surface: #181c23;
       --surface-2: #212733;
@@ -83,7 +84,19 @@
     input, select {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
       color: var(--text); border-radius: 12px; padding: 13px 12px; font-size: 16px;
-      outline: none; appearance: none;
+      outline: none; appearance: none; -webkit-appearance: none;
+    }
+    select {
+      padding-right: 38px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 18px 18px;
+    }
+    select option {
+      background-color: #181c23;
+      color: #f3f5f8;
     }
     input:focus, select:focus { border-color: var(--accent); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -155,6 +168,12 @@
       </div>
       <button type="button" id="toggleSettingsBtn" class="icon-btn">⚙️ Config</button>
     </header>
+
+    <noscript>
+      <div class="status-box show warn" style="margin-top: 0; margin-bottom: 14px;">
+        ⚠️ Este visor tiene JavaScript desactivado. Puedes seleccionar fecha y horas, pero para lanzar la reserva automática abre el archivo en <strong>Chrome / Safari</strong> o desde tu URL de GitHub Pages.
+      </div>
+    </noscript>
 
     <div id="installBanner" class="install-banner">
       <span>📲 Añade este acceso directo a tu pantalla de inicio</span>
@@ -269,11 +288,41 @@
       <div class="grid-2 field">
         <div>
           <label for="startSelect">Hora inicio</label>
-          <select id="startSelect"></select>
+          <select id="startSelect" aria-label="Hora de inicio">
+            <option value="10:00">10:00</option>
+            <option value="11:00">11:00</option>
+            <option value="12:00">12:00</option>
+            <option value="13:00">13:00</option>
+            <option value="14:00">14:00</option>
+            <option value="15:00">15:00</option>
+            <option value="16:00">16:00</option>
+            <option value="17:00">17:00</option>
+            <option value="18:00">18:00</option>
+            <option value="19:00" selected>19:00</option>
+            <option value="20:00">20:00</option>
+            <option value="21:00">21:00</option>
+            <option value="22:00">22:00</option>
+            <option value="23:00">23:00</option>
+          </select>
         </div>
         <div>
           <label for="endSelect">Hora fin</label>
-          <select id="endSelect"></select>
+          <select id="endSelect" aria-label="Hora de fin">
+            <option value="11:00">11:00</option>
+            <option value="12:00">12:00</option>
+            <option value="13:00">13:00</option>
+            <option value="14:00">14:00</option>
+            <option value="15:00">15:00</option>
+            <option value="16:00">16:00</option>
+            <option value="17:00">17:00</option>
+            <option value="18:00">18:00</option>
+            <option value="19:00">19:00</option>
+            <option value="20:00">20:00</option>
+            <option value="21:00" selected>21:00</option>
+            <option value="22:00">22:00</option>
+            <option value="23:00">23:00</option>
+            <option value="24:00">24:00</option>
+          </select>
         </div>
       </div>
 
@@ -358,7 +407,9 @@
     }
 
     function saveConfig(cfg) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      } catch {}
     }
 
     // Elementos DOM
@@ -448,17 +499,39 @@
       showStatus('ok', '✅ Configuración guardada en este teléfono.');
     });
 
-    // Poblar horas (10:00 - 24:00)
-    for (let h = 10; h <= 23; h++) {
-      const val = `${String(h).padStart(2, '0')}:00`;
-      startSelect.add(new Option(val, val));
+    // Sincronizar desplegables de horas (10:00 - 24:00)
+    if (startSelect.options.length === 0) {
+      for (let h = 10; h <= 23; h++) {
+        const val = `${String(h).padStart(2, '0')}:00`;
+        startSelect.add(new Option(val, val));
+      }
+      startSelect.value = '19:00';
     }
-    for (let h = 11; h <= 24; h++) {
-      const val = `${String(h).padStart(2, '0')}:00`;
-      endSelect.add(new Option(val, val));
+
+    function syncEndOptions(preferredEnd) {
+      const startH = Number((startSelect.value || '19:00').split(':')[0]);
+      const prevEnd = preferredEnd || endSelect.value || '21:00';
+      const prevEndH = Number(prevEnd.split(':')[0]);
+      const targetEndH = prevEndH > startH && prevEndH <= 24 ? prevEndH : Math.min(startH + 2, 24);
+      const targetVal = `${String(targetEndH).padStart(2, '0')}:00`;
+
+      endSelect.innerHTML = '';
+      for (let h = startH + 1; h <= 24; h++) {
+        const val = `${String(h).padStart(2, '0')}:00`;
+        const opt = new Option(val, val, val === targetVal, val === targetVal);
+        endSelect.add(opt);
+      }
+      endSelect.value = targetVal;
     }
-    startSelect.value = '19:00';
-    endSelect.value = '21:00';
+
+    function syncSlotChips() {
+      document.querySelectorAll('#quickSlots .chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.start === startSelect.value && c.dataset.end === endSelect.value);
+      });
+    }
+
+    syncEndOptions('21:00');
+    syncSlotChips();
 
     // Poblar chips de los próximos 7 días
     function formatIsoLocal(d) {
@@ -496,9 +569,8 @@
       const btn = e.target.closest('.chip');
       if (!btn) return;
       startSelect.value = btn.dataset.start;
-      endSelect.value = btn.dataset.end;
-      document.querySelectorAll('#quickSlots .chip').forEach((c) => c.classList.remove('active'));
-      btn.classList.add('active');
+      syncEndOptions(btn.dataset.end);
+      syncSlotChips();
       updateSummary();
     });
 
@@ -506,7 +578,7 @@
       const startH = Number(startSelect.value.split(':')[0]);
       const endH = Number(endSelect.value.split(':')[0]);
       if (endH <= startH) {
-        endSelect.value = `${String(Math.min(startH + 2, 24)).padStart(2, '0')}:00`;
+        syncEndOptions();
       }
       const hours = Number(endSelect.value.split(':')[0]) - startH;
       const d = dateInput.value ? new Date(dateInput.value + 'T12:00:00') : null;
@@ -518,8 +590,8 @@
     }
 
     dateInput.addEventListener('change', () => { updateDateChips(); updateSummary(); });
-    startSelect.addEventListener('change', updateSummary);
-    endSelect.addEventListener('change', updateSummary);
+    startSelect.addEventListener('change', () => { syncEndOptions(); syncSlotChips(); updateSummary(); });
+    endSelect.addEventListener('change', () => { syncSlotChips(); updateSummary(); });
 
     function showStatus(type, htmlContent) {
       statusBox.className = `status-box show ${type}`;

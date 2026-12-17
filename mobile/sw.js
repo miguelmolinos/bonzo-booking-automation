@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bonzo-reservas-v1';
+const CACHE_NAME = 'bonzo-reservas-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
